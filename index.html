@@ -1,1679 +1,617 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ملخص هندسة البرمجيات - A+</title>
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap");
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملخص هندسة البرمجيات</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap');
+:root{
+  --bg:#080d18;--card:#0f1824;--card2:#151f2e;--border:#1a2f4a;
+  --a1:#00c8f0;--a2:#7c3aed;--a3:#10b981;--a4:#f59e0b;--a5:#ef4444;
+  --text:#dde4ee;--muted:#7a8fa6;--gold:#fbbf24;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;line-height:1.7;overflow-x:hidden;}
 
-      :root {
-        --bg: #0a0e1a;
-        --card: #111827;
-        --card2: #1a2235;
-        --border: #1e3a5f;
-        --accent: #00d4ff;
-        --accent2: #7c3aed;
-        --accent3: #10b981;
-        --accent4: #f59e0b;
-        --accent5: #ef4444;
-        --text: #e2e8f0;
-        --muted: #94a3b8;
-        --gold: #fbbf24;
-      }
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 24px;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(0,200,240,.08) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 80% 70%,rgba(124,58,237,.06) 0%,transparent 60%);
+}
+.particles{position:absolute;inset:0;z-index:0;pointer-events:none;}
+.particle{
+  position:absolute;border-radius:50%;opacity:0;
+  animation:float var(--d,6s) ease-in-out var(--delay,0s) infinite;
+}
+@keyframes float{
+  0%{opacity:0;transform:translateY(0) scale(1);}
+  20%{opacity:.4;}
+  80%{opacity:.2;}
+  100%{opacity:0;transform:translateY(-80px) scale(.5);}
+}
+.hero-content{position:relative;z-index:1;}
+.badge-wrap{margin-bottom:20px;}
+.badge{
+  display:inline-block;background:linear-gradient(90deg,#fbbf24,#f59e0b);
+  color:#000;font-weight:800;padding:6px 20px;border-radius:30px;font-size:.9rem;
+  animation:badgePop .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes badgePop{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+.hero h1{
+  font-family:'Tajawal',sans-serif;font-size:3rem;font-weight:900;
+  background:linear-gradient(90deg,#00c8f0,#7c3aed,#10b981);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:slideUp .8s ease both .2s;
+}
+.hero p{color:var(--muted);font-size:1rem;animation:slideUp .8s ease both .4s;}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
 
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+/* SCROLL INDICATOR */
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:.8rem;
+  animation:pulse 2s ease infinite;z-index:1;
+}
+.scroll-chevron{width:20px;height:20px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);}
+@keyframes pulse{0%,100%{opacity:.4;transform:translateX(-50%) translateY(0);}50%{opacity:1;transform:translateX(-50%) translateY(6px);}}
 
-      body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: "Cairo", sans-serif;
-        line-height: 1.7;
-      }
+/* NAV */
+nav{
+  background:rgba(10,14,26,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:12px 20px;
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 24px rgba(0,0,0,.3);
+}
+nav a{
+  color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:600;
+  padding:5px 16px;border-radius:20px;border:1px solid var(--border);
+  transition:all .25s;position:relative;overflow:hidden;
+}
+nav a::before{
+  content:'';position:absolute;inset:0;background:var(--a1);
+  transform:scaleX(0);transform-origin:right;transition:transform .25s ease;z-index:-1;
+}
+nav a:hover::before{transform:scaleX(1);transform-origin:left;}
+nav a:hover{color:#000;border-color:var(--a1);}
+nav a.active{background:var(--a1);color:#000;border-color:var(--a1);}
 
-      .hero {
-        background: linear-gradient(
-          135deg,
-          #0a0e1a 0%,
-          #0d1b2e 50%,
-          #0a1628 100%
-        );
-        border-bottom: 1px solid var(--border);
-        padding: 50px 30px 40px;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-      }
-      .hero::before {
-        content: "";
-        position: absolute;
-        top: -80px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 600px;
-        height: 300px;
-        background: radial-gradient(
-          ellipse,
-          rgba(0, 212, 255, 0.12) 0%,
-          transparent 70%
-        );
-        pointer-events: none;
-      }
-      .hero h1 {
-        font-family: "Tajawal", sans-serif;
-        font-size: 2.4rem;
-        font-weight: 900;
-        background: linear-gradient(90deg, #00d4ff, #7c3aed, #10b981);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 10px;
-      }
-      .hero p {
-        color: var(--muted);
-        font-size: 1rem;
-      }
-      .badge {
-        display: inline-block;
-        background: linear-gradient(90deg, #fbbf24, #f59e0b);
-        color: #000;
-        font-weight: 800;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: 0.9rem;
-        margin-bottom: 16px;
-      }
+/* SECTIONS */
+.container{max-width:1100px;margin:0 auto;padding:30px 20px;}
+.section{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:36px;margin-bottom:36px;
+  opacity:0;transform:translateY(40px);
+  transition:opacity .6s ease,transform .6s ease;
+  position:relative;overflow:hidden;
+}
+.section.visible{opacity:1;transform:translateY(0);}
+.section::after{
+  content:'';position:absolute;top:0;right:0;width:200px;height:200px;
+  border-radius:50%;opacity:.03;pointer-events:none;
+  transform:translate(40%,-40%);
+}
+.s1::after{background:var(--a1);} .s2::after{background:var(--a2);}
+.s3::after{background:var(--a3);} .s4::after{background:var(--a4);}
+.s5::after{background:var(--a5);}
 
-      nav {
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        padding: 14px 20px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: center;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-      }
-      nav a {
-        color: var(--muted);
-        text-decoration: none;
-        font-size: 0.85rem;
-        padding: 5px 14px;
-        border-radius: 20px;
-        border: 1px solid var(--border);
-        transition: all 0.2s;
-        font-weight: 600;
-      }
-      nav a:hover {
-        background: var(--accent);
-        color: #000;
-        border-color: var(--accent);
-      }
+/* SECTION HEADER */
+.section-header{
+  display:flex;align-items:center;gap:16px;margin-bottom:28px;
+  padding-bottom:18px;border-bottom:1px solid var(--border);
+}
+.sec-icon{
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;
+  transition:transform .3s ease;
+}
+.section:hover .sec-icon{transform:rotate(-5deg) scale(1.1);}
+.section-header h2{font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:800;}
 
-      .container {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 30px 20px;
-      }
+/* HEADING ACCENT LINE */
+h3{
+  font-size:1.05rem;font-weight:700;margin:22px 0 12px;
+  display:flex;align-items:center;gap:10px;
+}
+h3::before{content:'';display:inline-block;width:4px;height:18px;border-radius:2px;flex-shrink:0;}
+.s1 h3::before{background:var(--a1);}
+.s2 h3::before{background:var(--a2);}
+.s3 h3::before{background:var(--a3);}
+.s4 h3::before{background:var(--a4);}
+.s5 h3::before{background:var(--a5);}
 
-      .section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 30px;
-        margin-bottom: 30px;
-        position: relative;
-        overflow: hidden;
-      }
-      .section::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        opacity: 0.04;
-        pointer-events: none;
-      }
-      .s1::before {
-        background: var(--accent);
-      }
-      .s2::before {
-        background: var(--accent2);
-      }
-      .s3::before {
-        background: var(--accent3);
-      }
-      .s4::before {
-        background: var(--accent4);
-      }
-      .s5::before {
-        background: var(--accent5);
-      }
+/* PROGRESS BAR IN NAV */
+.progress-bar{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));
+  width:0%;z-index:999;transition:width .1s linear;
+}
 
-      .section-header {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 24px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--border);
-      }
-      .sec-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        flex-shrink: 0;
-      }
-      .section-header h2 {
-        font-family: "Tajawal", sans-serif;
-        font-size: 1.5rem;
-        font-weight: 800;
-      }
-      .section-header .num {
-        font-size: 0.8rem;
-        color: var(--muted);
-        font-weight: 600;
-      }
+/* CARDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.card{
+  background:var(--card2);border:1px solid var(--border);border-radius:14px;
+  padding:18px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(0,200,240,.3);box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.card h4{font-weight:700;font-size:.95rem;margin-bottom:8px;}
 
-      h3 {
-        font-size: 1.1rem;
-        font-weight: 700;
-        margin: 20px 0 10px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      h3::before {
-        content: "";
-        display: inline-block;
-        width: 4px;
-        height: 18px;
-        border-radius: 2px;
-        flex-shrink: 0;
-      }
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:12px 0;}
+th{background:rgba(0,200,240,.1);color:var(--a1);padding:10px 14px;text-align:right;font-weight:700;border:1px solid var(--border);}
+td{padding:9px 14px;border:1px solid var(--border);vertical-align:top;}
+tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+tr{transition:background .15s;}
+tr:hover td{background:rgba(0,200,240,.04);}
 
-      p {
-        color: var(--text);
-        font-size: 0.95rem;
-        margin-bottom: 10px;
-      }
+/* HIGHLIGHT */
+.highlight{background:rgba(0,200,240,.07);border:1px solid rgba(0,200,240,.2);border-radius:12px;padding:14px 18px;margin:12px 0;}
+.highlight.green{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.25);}
+.highlight.purple{background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.25);}
+.highlight.yellow{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.25);}
+.highlight.red{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.25);}
 
-      .grid2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-      }
-      .grid3 {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 16px;
-      }
+/* TAGS */
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.78rem;font-weight:700;margin:2px 3px;}
+.tag-blue{background:rgba(0,200,240,.15);color:var(--a1);}
+.tag-green{background:rgba(16,185,129,.15);color:var(--a3);}
+.tag-purple{background:rgba(124,58,237,.15);color:#a78bfa;}
+.tag-yellow{background:rgba(251,191,36,.15);color:var(--gold);}
+.tag-red{background:rgba(239,68,68,.15);color:#f87171;}
 
-      .card {
-        background: var(--card2);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 16px;
-      }
-      .card h4 {
-        font-weight: 700;
-        font-size: 0.95rem;
-        margin-bottom: 8px;
-      }
+/* TIP */
+.tip{
+  background:rgba(16,185,129,.06);border-right:3px solid var(--a3);
+  padding:10px 14px;border-radius:0 8px 8px 0;font-size:.87rem;margin:8px 0;color:#6ee7b7;
+}
 
-      ul {
-        padding-right: 20px;
-      }
-      ul li {
-        font-size: 0.93rem;
-        margin-bottom: 6px;
-        color: var(--text);
-      }
-      ul li::marker {
-        color: var(--accent);
-      }
+/* FLOW */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;}
+.flow-step{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:.84rem;font-weight:600;}
+.arrow{color:var(--a1);font-size:1.2rem;}
 
-      .highlight {
-        background: rgba(0, 212, 255, 0.08);
-        border: 1px solid rgba(0, 212, 255, 0.25);
-        border-radius: 10px;
-        padding: 14px 18px;
-        margin: 12px 0;
-      }
-      .highlight.green {
-        background: rgba(16, 185, 129, 0.08);
-        border-color: rgba(16, 185, 129, 0.25);
-      }
-      .highlight.purple {
-        background: rgba(124, 58, 237, 0.08);
-        border-color: rgba(124, 58, 237, 0.25);
-      }
-      .highlight.yellow {
-        background: rgba(251, 191, 36, 0.08);
-        border-color: rgba(251, 191, 36, 0.25);
-      }
-      .highlight.red {
-        background: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.25);
-      }
+/* EXAM BOX */
+.exam-box{
+  background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(245,158,11,.04));
+  border:1.5px solid rgba(251,191,36,.35);border-radius:16px;padding:22px 26px;margin:20px 0;
+}
+.exam-box h3{color:var(--gold);font-size:1.05rem;margin-bottom:14px;margin-top:0;}
 
-      .tag {
-        display: inline-block;
-        padding: 2px 10px;
-        border-radius: 12px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        margin: 2px 3px;
-      }
-      .tag-blue {
-        background: rgba(0, 212, 255, 0.15);
-        color: var(--accent);
-      }
-      .tag-green {
-        background: rgba(16, 185, 129, 0.15);
-        color: var(--accent3);
-      }
-      .tag-purple {
-        background: rgba(124, 58, 237, 0.15);
-        color: #a78bfa;
-      }
-      .tag-yellow {
-        background: rgba(251, 191, 36, 0.15);
-        color: var(--gold);
-      }
-      .tag-red {
-        background: rgba(239, 68, 68, 0.15);
-        color: #f87171;
-      }
+/* EXAM ANSWER */
+.exam-answer{
+  background:var(--card2);border:1px solid var(--border);border-radius:14px;
+  padding:22px;margin:18px 0;
+  transition:border-color .25s;
+}
+.exam-answer:hover{border-color:rgba(251,191,36,.3);}
+.q{color:var(--gold);font-weight:700;margin-bottom:14px;font-size:1rem;display:flex;gap:12px;}
+.qnum{background:var(--gold);color:#000;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;flex-shrink:0;}
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.88rem;
-        margin: 12px 0;
-      }
-      th {
-        background: rgba(0, 212, 255, 0.1);
-        color: var(--accent);
-        padding: 10px 14px;
-        text-align: right;
-        font-weight: 700;
-        border: 1px solid var(--border);
-      }
-      td {
-        padding: 9px 14px;
-        border: 1px solid var(--border);
-        vertical-align: top;
-      }
-      tr:nth-child(even) td {
-        background: rgba(255, 255, 255, 0.02);
-      }
+/* DIAGRAM LABEL */
+.diagram-label{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:.84rem;margin:4px;font-weight:600;transition:all .2s;}
+.diagram-label:hover{border-color:var(--a1);transform:translateY(-2px);}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 
-      .exam-box {
-        background: linear-gradient(
-          135deg,
-          rgba(251, 191, 36, 0.1),
-          rgba(245, 158, 11, 0.05)
-        );
-        border: 2px solid rgba(251, 191, 36, 0.4);
-        border-radius: 14px;
-        padding: 20px 24px;
-        margin: 20px 0;
-      }
-      .exam-box h3 {
-        color: var(--gold);
-        font-size: 1.1rem;
-        margin-bottom: 12px;
-        margin-top: 0;
-      }
-      .exam-box h3::before {
-        background: var(--gold);
-      }
+p{color:var(--text);font-size:.94rem;margin-bottom:10px;}
+ul{padding-right:20px;}
+ul li{font-size:.92rem;margin-bottom:6px;}
+ul li::marker{color:var(--a1);}
 
-      .diagram-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: var(--card2);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 6px 12px;
-        font-size: 0.85rem;
-        margin: 4px;
-        font-weight: 600;
-      }
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        flex-shrink: 0;
-      }
+@media(max-width:768px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .hero h1{font-size:1.8rem;}
+}
 
-      .tip {
-        background: rgba(16, 185, 129, 0.07);
-        border-right: 3px solid var(--accent3);
-        padding: 10px 14px;
-        border-radius: 0 8px 8px 0;
-        font-size: 0.88rem;
-        margin: 8px 0;
-        color: #6ee7b7;
-      }
+/* COUNTER ANIMATION */
+@keyframes countUp{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:scale(1);}}
+.score-tag{
+  display:inline-block;background:linear-gradient(90deg,var(--a2),var(--a1));
+  color:#fff;font-weight:800;font-size:.8rem;padding:3px 14px;border-radius:12px;margin-right:8px;
+}
 
-      .flow {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-        margin: 12px 0;
-      }
-      .flow-step {
-        background: var(--card2);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 6px 14px;
-        font-size: 0.85rem;
-        font-weight: 600;
-      }
-      .arrow {
-        color: var(--accent);
-        font-size: 1.2rem;
-      }
+/* STAGGER children */
+.stagger > *{opacity:0;transform:translateY(16px);transition:opacity .4s ease,transform .4s ease;}
+.stagger.visible > *:nth-child(1){opacity:1;transform:none;transition-delay:.05s;}
+.stagger.visible > *:nth-child(2){opacity:1;transform:none;transition-delay:.1s;}
+.stagger.visible > *:nth-child(3){opacity:1;transform:none;transition-delay:.15s;}
+.stagger.visible > *:nth-child(4){opacity:1;transform:none;transition-delay:.2s;}
+.stagger.visible > *:nth-child(5){opacity:1;transform:none;transition-delay:.25s;}
+.stagger.visible > *:nth-child(6){opacity:1;transform:none;transition-delay:.3s;}
+.stagger.visible > *:nth-child(7){opacity:1;transform:none;transition-delay:.35s;}
+.stagger.visible > *:nth-child(8){opacity:1;transform:none;transition-delay:.4s;}
 
-      .score-badge {
-        display: inline-block;
-        background: linear-gradient(90deg, var(--accent2), var(--accent));
-        color: #fff;
-        font-weight: 800;
-        font-size: 0.8rem;
-        padding: 3px 12px;
-        border-radius: 12px;
-        margin-right: 8px;
-      }
+/* TYPED CURSOR */
+.typed-cursor{display:inline-block;width:2px;background:var(--a1);animation:blink .8s step-end infinite;margin-right:2px;vertical-align:middle;height:1em;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+</style>
+</head>
+<body>
 
-      .exam-answer {
-        background: var(--card2);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        margin: 16px 0;
-      }
-      .exam-answer .q {
-        color: var(--gold);
-        font-weight: 700;
-        margin-bottom: 12px;
-        font-size: 1rem;
-        display: flex;
-        gap: 10px;
-      }
-      .qnum {
-        background: var(--gold);
-        color: #000;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 0.85rem;
-        flex-shrink: 0;
-      }
+<div class="progress-bar" id="progress"></div>
 
-      @media (max-width: 768px) {
-        .grid2,
-        .grid3 {
-          grid-template-columns: 1fr;
-        }
-        .hero h1 {
-          font-size: 1.6rem;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="hero">
-      <div class="badge">🎯 دليل الـ A+ الشامل</div>
-      <h1>هندسة البرمجيات – Software Engineering</h1>
-      <p>ملخص كامل لجميع المحاضرات · مبني على أسئلة الامتحان النموذجي · IUST</p>
-    </div>
-
-    <nav>
-      <a href="#intro">١. مقدمة UML</a>
-      <a href="#requirements">٢. المتطلبات</a>
-      <a href="#usecase">٣. Use Case</a>
-      <a href="#class">٤. Class Diagram</a>
-      <a href="#interaction">٥. Interaction</a>
-      <a href="#exam">🎯 نموذج الامتحان</a>
-    </nav>
-
-    <div class="container">
-      <!-- ==================== SECTION 1 ==================== -->
-      <div class="section s1" id="intro">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(0, 212, 255, 0.15)">
-            🔷
-          </div>
-          <div>
-            <div class="num">المحاضرة الأولى</div>
-            <h2 style="color: var(--accent)">هندسة البرمجيات وUML</h2>
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent)">ما هي هندسة البرمجيات؟</h3>
-        <p>
-          تخصص يُعنى بإنتاج البرمجيات بشكل منظم يشمل
-          <strong>الأساليب والأدوات والتقنيات</strong> مع تحديد الميزانية
-          والوقت.
-        </p>
-
-        <div class="grid2">
-          <div class="card">
-            <h4 style="color: var(--accent)">ما هو البرنامج (Software)؟</h4>
-            <ul>
-              <li>الكود + الوثائق المرتبطة به</li>
-              <li>وثائق المتطلبات</li>
-              <li>أدلة المستخدم</li>
-              <li>طرق التصميم</li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4 style="color: var(--accent)">أسس هندسة البرمجيات</h4>
-            <ul>
-              <li>
-                <strong>النمذجة (Modeling):</strong> التعامل مع الأنظمة الكبيرة
-                المعقدة
-              </li>
-              <li><strong>حل المشكلات:</strong> إظهار بنية النظام والعلاقات</li>
-              <li>
-                <strong>اكتساب المعرفة:</strong> جمع المتطلبات وإعادة تنظيمها
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent)">UML – لغة النمذجة الموحدة</h3>
-        <div class="highlight">
-          <strong>التعريف:</strong> لغة نمذجة رسومية تصف العناصر الرئيسية
-          للأنظمة البرمجية. هي <strong>ليست</strong> طريقة لبناء البرمجيات، بل
-          طريقة لتصميمها وتوثيقها، ولا ترتبط بلغة برمجة معينة.
-        </div>
-
-        <h3 style="color: var(--accent)">مخططات UML الثمانية الرئيسية</h3>
-        <div class="grid2">
-          <div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #00d4ff"></span>Use Case
-              Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #7c3aed"></span>Class Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #10b981"></span>Collaboration
-              Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #f59e0b"></span>Sequence
-              Diagram
-            </div>
-          </div>
-          <div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #ef4444"></span>State Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #06b6d4"></span>Package
-              Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #8b5cf6"></span>Component
-              Diagram
-            </div>
-            <div class="diagram-label">
-              <span class="dot" style="background: #84cc16"></span>Deployment
-              Diagram
-            </div>
-          </div>
-        </div>
-
-        <div class="grid3" style="margin-top: 16px">
-          <div class="card">
-            <h4 style="color: #f59e0b">State Diagram</h4>
-            <p style="font-size: 0.85rem">
-              يصف تسلسل تحولات الكائن (object) عبر الزمن
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #06b6d4">Package Diagram</h4>
-            <p style="font-size: 0.85rem">
-              يقسم النظام إلى أجزاء صغيرة سهلة الفهم
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #84cc16">Deployment Diagram</h4>
-            <p style="font-size: 0.85rem">
-              يُظهر معمارية التنفيذ (hardware + software + middleware)
-            </p>
-          </div>
-        </div>
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="badge-wrap"><div class="badge">🎯 دليل الـ A+ الشامل</div></div>
+    <h1 id="hero-title"><span class="typed-cursor"></span></h1>
+    <p style="animation:slideUp .8s ease both .6s;margin-top:14px;">ملخص كامل لجميع المحاضرات · مبني على أسئلة الامتحان النموذجي · IUST</p>
+    <div style="margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:slideUp .8s ease both .8s;">
+      <div style="background:rgba(0,200,240,.1);border:1px solid rgba(0,200,240,.25);border-radius:12px;padding:10px 20px;font-size:.85rem;">
+        <span style="color:var(--a1);font-weight:700;">5</span><span style="color:var(--muted);"> محاور رئيسية</span>
       </div>
-
-      <!-- ==================== SECTION 2 ==================== -->
-      <div class="section s2" id="requirements">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(124, 58, 237, 0.15)">
-            📋
-          </div>
-          <div>
-            <div class="num">المحاضرة الثانية</div>
-            <h2 style="color: #a78bfa">جمع المتطلبات – Requirements</h2>
-          </div>
-        </div>
-
-        <div class="highlight purple">
-          <strong>تعريف المتطلبات:</strong> كل ما يجب على النظام فعله + القيود
-          على تشغيله وتطبيقه. تنقسم إلى:
-          <span class="tag tag-blue">Functional</span>
-          <span class="tag tag-purple">Non-Functional</span>
-        </div>
-
-        <h3 style="color: #a78bfa">
-          الفرق الجوهري: Functional vs Non-Functional
-        </h3>
-        <table>
-          <tr>
-            <th>المعيار</th>
-            <th>Functional Requirements</th>
-            <th>Non-Functional Requirements</th>
-          </tr>
-          <tr>
-            <td>التعريف</td>
-            <td>ما يجب على النظام <strong>فعله</strong> (خدمات، تفاعلات)</td>
-            <td>خصائص <strong>الأداء والجودة</strong> (قيود وعوامل خارجية)</td>
-          </tr>
-          <tr>
-            <td>المثال</td>
-            <td>تسجيل دخول، إرسال إيميل، حذف سجل</td>
-            <td>سرعة الاستجابة، الأمان، التوافق مع Windows</td>
-          </tr>
-          <tr>
-            <td>الطبيعة</td>
-            <td>فعل (Action)</td>
-            <td>ميزة (Feature)</td>
-          </tr>
-          <tr>
-            <td>الهدف</td>
-            <td>تحديد المتطلبات الناقصة</td>
-            <td>ضمان تجربة مستخدم جيدة</td>
-          </tr>
-        </table>
-
-        <h3 style="color: #a78bfa">أنواع Functional Requirements</h3>
-        <div class="grid2">
-          <div class="card">
-            <h4 style="color: #a78bfa">User Requirements</h4>
-            <p style="font-size: 0.85rem">
-              جمل بلغة طبيعية مع رسوم توضيحية، مكتوبة <strong>للعميل</strong>
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #a78bfa">System Requirements</h4>
-            <p style="font-size: 0.85rem">
-              وثيقة هيكلية تفصيلية، مكتوبة <strong>كعقد</strong> بين المقاول
-              والعميل
-            </p>
-          </div>
-        </div>
-
-        <h3 style="color: #a78bfa">
-          أنواع Non-Functional Requirements (8 أنواع)
-        </h3>
-        <div class="grid2">
-          <div class="card">
-            <h4>👁 Look-and-feel</h4>
-            <p style="font-size: 0.85rem">مظهر المنتج وروحه البصرية</p>
-          </div>
-          <div class="card">
-            <h4>🖐 Usability</h4>
-            <p style="font-size: 0.85rem">سهولة الاستخدام واعتبارات خاصة</p>
-          </div>
-          <div class="card">
-            <h4>⚡ Performance</h4>
-            <p style="font-size: 0.85rem">
-              السرعة، الأمان، الدقة، الموثوقية، التوفر
-            </p>
-          </div>
-          <div class="card">
-            <h4>🌍 Operational</h4>
-            <p style="font-size: 0.85rem">
-              بيئة التشغيل (نظام التشغيل، البيئة الفيزيائية)
-            </p>
-          </div>
-          <div class="card">
-            <h4>🔧 Maintainability</h4>
-            <p style="font-size: 0.85rem">
-              التغييرات المتوقعة والوقت المسموح لها
-            </p>
-          </div>
-          <div class="card">
-            <h4>🌐 Cultural</h4>
-            <p style="font-size: 0.85rem">
-              متطلبات ثقافية خاصة بالمطورين والمستخدمين
-            </p>
-          </div>
-          <div class="card">
-            <h4>⚖️ Legal</h4>
-            <p style="font-size: 0.85rem">
-              القوانين والمعايير المطبقة على المنتج
-            </p>
-          </div>
-          <div class="card">
-            <h4>🔒 Security</h4>
-            <p style="font-size: 0.85rem">أمن وسرية المنتج</p>
-          </div>
-        </div>
-
-        <h3 style="color: #a78bfa">طرق جمع المتطلبات</h3>
-        <div class="grid2">
-          <div>
-            <p
-              style="
-                color: var(--muted);
-                font-size: 0.85rem;
-                margin-bottom: 8px;
-              "
-            >
-              <strong>الطرق التقليدية:</strong>
-            </p>
-            <div
-              class="flow"
-              style="flex-direction: column; align-items: flex-start"
-            >
-              <div
-                class="card"
-                style="width: 100%; margin-bottom: 6px; padding: 10px 14px"
-              >
-                <h4>🎤 Interviews – الأكثر استخداماً</h4>
-                <p style="font-size: 0.82rem">
-                  اختيار الأشخاص، تحديد الوقت والمكان، إعداد أسئلة، كتابة تقرير
-                  بعدها
-                </p>
-              </div>
-              <div
-                class="card"
-                style="width: 100%; margin-bottom: 6px; padding: 10px 14px"
-              >
-                <h4>📝 Questionnaires</h4>
-                <p style="font-size: 0.82rem">
-                  عند وجود مستخدمين كثيرين، أسئلة واضحة وقصيرة، تحليل الإجابات
-                </p>
-              </div>
-              <div
-                class="card"
-                style="width: 100%; margin-bottom: 6px; padding: 10px 14px"
-              >
-                <h4>👀 Notes (مراقبة)</h4>
-                <p style="font-size: 0.82rem">
-                  مشاهدة التنفيذ الفعلي، التحقق من تطابق ما يفعله المحللون مع
-                  المطلوب
-                </p>
-              </div>
-              <div class="card" style="width: 100%; padding: 10px 14px">
-                <h4>📄 Study Documents</h4>
-                <p style="font-size: 0.82rem">
-                  دراسة تقارير الاجتماعات والملاحظات (ليست ضرورية دائماً)
-                </p>
-              </div>
-            </div>
-          </div>
-          <div>
-            <p
-              style="
-                color: var(--muted);
-                font-size: 0.85rem;
-                margin-bottom: 8px;
-              "
-            >
-              <strong>الطرق الحديثة:</strong>
-            </p>
-            <div class="card" style="margin-bottom: 8px; padding: 12px 16px">
-              <h4>🖥 Prototypes</h4>
-              <p style="font-size: 0.82rem">
-                تساعد المطورين والعملاء على فهم المتطلبات، تتيح تقييم المنتج
-                مسبقاً
-              </p>
-            </div>
-            <div class="card" style="margin-bottom: 8px; padding: 12px 16px">
-              <h4>👥 JAD (Joint Application Development)</h4>
-              <p style="font-size: 0.82rem">
-                10-20 عضو (مديرون + فريق + مستخدمون) يعملون معاً، ميسّر يقودهم،
-                تقرير بعد كل جلسة، جلستان أسبوعياً
-              </p>
-            </div>
-            <div class="card" style="padding: 12px 16px">
-              <h4>🚀 RAD (Rapid Application Development)</h4>
-            </div>
-          </div>
-        </div>
-
-        <h3 style="color: #a78bfa">خطوات توثيق المتطلبات</h3>
-        <div class="flow">
-          <div class="flow-step">١. لقاء مع العميل</div>
-          <div class="arrow">←</div>
-          <div class="flow-step">٢. حفظ المتطلبات + عرضها على العميل</div>
-          <div class="arrow">←</div>
-          <div class="flow-step">٣. إعادة تسجيلها رياضياً</div>
-          <div class="arrow">←</div>
-          <div class="flow-step">٤. التثبيت والتحقق</div>
-        </div>
-
-        <h3 style="color: #a78bfa">التحقق من المتطلبات (5 معايير)</h3>
-        <div class="grid2">
-          <ul>
-            <li>
-              <strong>Verification:</strong> هل يلبي احتياجات العميل فعلاً؟
-            </li>
-            <li><strong>Cohesion:</strong> هل تتعارض المتطلبات مع بعضها؟</li>
-            <li>
-              <strong>Completeness:</strong> هل شُملت كل الوظائف المطلوبة؟
-            </li>
-          </ul>
-          <ul>
-            <li>
-              <strong>Reality:</strong> هل يمكن التطبيق ضمن الميزانية والتقنية
-              المتاحة؟
-            </li>
-            <li>
-              <strong>Venerability:</strong> هل يمكن اختبار المتطلبات والتحقق
-              منها؟
-            </li>
-          </ul>
-        </div>
-
-        <div class="exam-box">
-          <h3>🎯 تطبيق: كيف تستخرج المتطلبات من النص (مثل الامتحان)</h3>
-          <p
-            style="margin-bottom: 12px; color: var(--muted); font-size: 0.88rem"
-          >
-            قاعدة ذهبية: <strong>Functional = ما يفعله النظام</strong> |
-            <strong>Non-Functional = كيف يعمل / قيوده</strong>
-          </p>
-          <table>
-            <tr>
-              <th>نوع المتطلب</th>
-              <th>أمثلة من الامتحان النموذجي (نظام السوق)</th>
-            </tr>
-            <tr>
-              <td><span class="tag tag-blue">Functional</span></td>
-              <td>
-                تسجيل الدخول بـ username، مسح الباركود، تأكيد الدفع، طباعة
-                الفاتورة، إضافة منتجات، تعديل الأسعار، تحديد مدة وسعر التخفيض
-              </td>
-            </tr>
-            <tr>
-              <td><span class="tag tag-purple">Non-Functional</span></td>
-              <td>
-                كل موظف يصل لقسمه فقط (Security)، نفس نظام الراتب والمكافآت لكل
-                الأقسام (Operational)، الدفع نقداً أو ببطاقة ائتمانية
-                (Usability)
-              </td>
-            </tr>
-          </table>
-        </div>
+      <div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:10px 20px;font-size:.85rem;">
+        <span style="color:var(--a3);font-weight:700;">5</span><span style="color:var(--muted);"> أسئلة نموذجية</span>
       </div>
-
-      <!-- ==================== SECTION 3 ==================== -->
-      <div class="section s3" id="usecase">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(16, 185, 129, 0.15)">
-            📊
-          </div>
-          <div>
-            <div class="num">المحاضرة الثالثة</div>
-            <h2 style="color: var(--accent3)">Use Case Modeling</h2>
-          </div>
-        </div>
-
-        <div class="highlight green">
-          <strong>Use Case:</strong> طريقة استخدام النظام — وصف لتسلسل إجراءات
-          يؤديها النظام لتلبية حاجة مستخدم معين.
-        </div>
-
-        <h3 style="color: var(--accent3)">
-          الممثلون (Actors) – أنواعهم الأربعة
-        </h3>
-        <div class="grid2">
-          <div class="card">
-            <h4 style="color: var(--accent3)">Primary Actor (نشط)</h4>
-            <p style="font-size: 0.85rem">
-              يبدأ use case بنفسه، مستقل نسبياً. مثال: الموظف، العميل
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #fbbf24">Secondary Actor (سلبي)</h4>
-            <p style="font-size: 0.85rem">
-              يساعد الممثل الأساسي أو يتأثر بسلوك النظام. ليس المستخدم الرئيسي
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #a78bfa">Non-Human Actor</h4>
-            <p style="font-size: 0.85rem">
-              نظام آلي بدون تدخل بشري: حساسات، قواعد بيانات، برمجيات أخرى
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: #60a5fa">System Actor</h4>
-            <p style="font-size: 0.85rem">
-              نظام خارجي يتفاعل مع النظام المُنمذَج: برنامج آخر، جهاز خارجي
-            </p>
-          </div>
-        </div>
-
-        <div class="tip">
-          ⚠️ ملاحظة مهمة: كل نوع ممثل يُرسم بنفس الرمز (شخص عصا stickman)
-        </div>
-
-        <h3 style="color: var(--accent3)">العلاقات بين الممثلين</h3>
-        <div class="grid2">
-          <div class="card">
-            <h4>Association (ارتباط)</h4>
-            <p style="font-size: 0.85rem">
-              الممثلون يشاركون في نفس use case أو يتفاعلون مع بعض. مثال:
-              Librarian ↔ Member
-            </p>
-          </div>
-          <div class="card">
-            <h4>Generalization (توريث)</h4>
-            <p style="font-size: 0.85rem">
-              الممثل الفرعي يرث خصائص وسلوكيات الممثل الأصلي. مثال: Employee يرث
-              من Customer
-            </p>
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent3)">
-          العلاقات بين Use Cases (الأهم في الامتحان)
-        </h3>
-        <table>
-          <tr>
-            <th>النوع</th>
-            <th>الوصف</th>
-            <th>اتجاه السهم</th>
-            <th>متى تستخدمه؟</th>
-          </tr>
-          <tr>
-            <td><span class="tag tag-red">&lt;&lt;extend&gt;&gt;</span></td>
-            <td>إضافة سلوك اختياري. الأساسي يكتمل بدونه</td>
-            <td>من الممتد ← إلى الأساسي</td>
-            <td>سلوك يحدث أحياناً فقط (حالة استثنائية)</td>
-          </tr>
-          <tr>
-            <td><span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span></td>
-            <td>سلوك مشترك بين أكثر من use case، يُستدعى دائماً</td>
-            <td>من الأصل → إلى المضمّن</td>
-            <td>تجنب التكرار، تضمين إلزامي</td>
-          </tr>
-          <tr>
-            <td><span class="tag tag-green">Generalization</span></td>
-            <td>الابن يرث كل خصائص الأب ويضيف خصائص جديدة</td>
-            <td>من الابن → الأب (مثلث مغلق)</td>
-            <td>عندما يكون أحد use cases أكثر تخصصاً</td>
-          </tr>
-        </table>
-
-        <div class="grid2">
-          <div class="highlight">
-            <strong style="color: var(--accent5)">extend مثال:</strong><br />
-            "Order fast delivery" extends "Order an item"<br />
-            <small style="color: var(--muted)"
-              >التوصيل السريع اختياري، الطلب يكتمل بدونه</small
-            >
-          </div>
-          <div class="highlight green">
-            <strong style="color: var(--accent3)">include مثال:</strong><br />
-            "Order an item" includes "payment"<br />
-            <small style="color: var(--muted)"
-              >الدفع ضروري دائماً عند الطلب</small
-            >
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent3)">خطوات بناء Use Case (مسار تقليدي)</h3>
-        <div class="flow">
-          <div class="flow-step">١. تحديد الممثلين</div>
-          <div class="arrow">←</div>
-          <div class="flow-step">٢. تعريف Use Cases</div>
-          <div class="arrow">←</div>
-          <div class="flow-step">٣. وصف كل Use Case بشكل منفصل</div>
-        </div>
-
-        <div class="exam-box">
-          <h3>🎯 تطبيق: استخراج Actors من النص</h3>
-          <table>
-            <tr>
-              <th>نوع الممثل</th>
-              <th>من نص الامتحان (نظام السوق)</th>
-            </tr>
-            <tr>
-              <td><span class="tag tag-blue">Primary</span></td>
-              <td>Employee (موظف) – يبدأ عملية البيع</td>
-            </tr>
-            <tr>
-              <td><span class="tag tag-yellow">Primary</span></td>
-              <td>Manager (مدير) – يبدأ عمليات الإدارة</td>
-            </tr>
-            <tr>
-              <td><span class="tag tag-purple">Secondary</span></td>
-              <td>Supervisor Manager – يشرف على عمليات التخفيض</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-
-      <!-- ==================== SECTION 4 ==================== -->
-      <div class="section s4" id="class">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(245, 158, 11, 0.15)">
-            🔲
-          </div>
-          <div>
-            <div class="num">المحاضرة الرابعة</div>
-            <h2 style="color: var(--accent4)">Class Diagram</h2>
-          </div>
-        </div>
-
-        <div class="highlight yellow">
-          <strong>تعريف:</strong> يُعرِّف الصفوف (classes) والعلاقات بينها وبين
-          صفوف الأنظمة الأخرى، وخصائصها. يُستخدم مع جميع لغات OOP ويساعد في بناء
-          الكود.
-        </div>
-
-        <h3 style="color: var(--accent4)">عناصر الـ Class (3 أقسام)</h3>
-        <div class="grid3">
-          <div class="card">
-            <h4 style="color: var(--accent4)">Class Name</h4>
-            <p style="font-size: 0.85rem">
-              يبدأ بحرف كبير، في وسط المستطيل الأول
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: var(--accent4)">Attributes (خصائص)</h4>
-            <p style="font-size: 0.85rem">
-              تصف الصف. يمكن حسابها من خصائص أخرى (كالعمر من تاريخ الميلاد)
-            </p>
-          </div>
-          <div class="card">
-            <h4 style="color: var(--accent4)">Operations (عمليات)</h4>
-            <p style="font-size: 0.85rem">
-              الوظائف التي يؤديها الصف (Behavior)
-            </p>
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent4)">مستويات الوصول للـ Attributes</h3>
-        <table>
-          <tr>
-            <th>الرمز</th>
-            <th>النوع</th>
-            <th>المعنى</th>
-          </tr>
-          <tr>
-            <td><span class="tag tag-green">+</span></td>
-            <td>Public</td>
-            <td>يمكن الوصول إليه من أي صف آخر</td>
-          </tr>
-          <tr>
-            <td><span class="tag tag-red">-</span></td>
-            <td>Private</td>
-            <td>يمكن الوصول إليه من داخل الصف فقط</td>
-          </tr>
-          <tr>
-            <td><span class="tag tag-purple">#</span></td>
-            <td>Protected</td>
-            <td>يمكن الوصول إليه من الصف الذي يرث منه فقط</td>
-          </tr>
-        </table>
-
-        <h3 style="color: var(--accent4)">أنواع العلاقات بين الصفوف</h3>
-        <div class="grid3">
-          <div class="card">
-            <h4 style="color: #fbbf24">Aggregation (تجميع)</h4>
-            <p style="font-size: 0.83rem">
-              أحد الصفوف يتكون من عدة صفوف. رمله: معين (◇) عند الكل. الأجزاء
-              تعيش باستقلالية
-            </p>
-            <div class="tip" style="font-size: 0.8rem">
-              مثال: Department يتكون من Employees — الموظف يبقى موجوداً لو حُذف
-              القسم
-            </div>
-          </div>
-          <div class="card">
-            <h4 style="color: #f97316">Composition (تركيب)</h4>
-            <p style="font-size: 0.83rem">
-              أقوى من Aggregation. لا وجود للكل بدون الأجزاء. المعين مملوء (◆)
-            </p>
-            <div class="tip" style="font-size: 0.8rem">
-              مثال: House يتكون من Rooms — الغرفة لا معنى لها بدون البيت
-            </div>
-          </div>
-          <div class="card">
-            <h4 style="color: #a78bfa">Inheritance (توريث)</h4>
-            <p style="font-size: 0.83rem">
-              الصف الفرعي يرث خصائص وعمليات الصف الأصلي، ويضيف ميزات جديدة. سهم
-              مثلث مغلق ↑
-            </p>
-            <div class="tip" style="font-size: 0.8rem">
-              مثال: Employee يرث من Person
-            </div>
-          </div>
-        </div>
-
-        <h3 style="color: var(--accent4)">
-          أنواع العلاقات الكمية (Multiplicity)
-        </h3>
-        <table>
-          <tr>
-            <th>الرمز</th>
-            <th>المعنى</th>
-          </tr>
-          <tr>
-            <td>1</td>
-            <td>واحد بالضبط</td>
-          </tr>
-          <tr>
-            <td>0..1</td>
-            <td>صفر أو واحد (اختياري)</td>
-          </tr>
-          <tr>
-            <td>*</td>
-            <td>أي عدد (صفر أو أكثر)</td>
-          </tr>
-          <tr>
-            <td>1..*</td>
-            <td>واحد أو أكثر</td>
-          </tr>
-          <tr>
-            <td>m..n</td>
-            <td>من m إلى n</td>
-          </tr>
-        </table>
-
-        <div class="exam-box">
-          <h3>🎯 الصفوف المتوقعة في نظام السوق</h3>
-          <div class="grid2">
-            <div>
-              <p
-                style="
-                  color: var(--muted);
-                  font-size: 0.85rem;
-                  margin-bottom: 8px;
-                "
-              >
-                صفوف مقترحة:
-              </p>
-              <ul>
-                <li>
-                  <strong>Department</strong>: deptId, name, type (men/women) |
-                  addSection(), getEmployees()
-                </li>
-                <li>
-                  <strong>Section</strong>: sectionId, type (clothes/shoes) |
-                  getProducts()
-                </li>
-                <li>
-                  <strong>Employee</strong>: empId, username, password, salary,
-                  bonus | login(), scanItem(), confirmPayment(), printBill()
-                </li>
-                <li>
-                  <strong>Manager</strong>: يرث من Employee | addProduct(),
-                  editPrice(), setSale()
-                </li>
-              </ul>
-            </div>
-            <div>
-              <ul>
-                <li>
-                  <strong>Product</strong>: productId, name, price, barcode |
-                  getPrice(), applyDiscount()
-                </li>
-                <li>
-                  <strong>Sale</strong>: saleId, duration, rate | getSaleRate()
-                </li>
-                <li>
-                  <strong>Transaction</strong>: transId, date, total,
-                  paymentType | processPayment(), generateBill()
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== SECTION 5 ==================== -->
-      <div class="section s5" id="interaction">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(239, 68, 68, 0.15)">
-            🔄
-          </div>
-          <div>
-            <div class="num">المحاضرة الخامسة</div>
-            <h2 style="color: #f87171">Interaction Diagrams</h2>
-          </div>
-        </div>
-
-        <div class="highlight red">
-          <strong>تعريف:</strong> تُظهر التفاعل بين مجموعة كائنات (objects) بما
-          يشمل الرسائل المتبادلة. تُستخدم لنمذجة الجوانب الديناميكية للنظام. لكل
-          منها: <span class="tag tag-blue">Objects</span>
-          <span class="tag tag-green">Links</span>
-          <span class="tag tag-yellow">Messages</span>
-        </div>
-
-        <h3 style="color: #f87171">
-          Sequence Diagram vs Collaboration Diagram
-        </h3>
-        <table>
-          <tr>
-            <th>المعيار</th>
-            <th>Sequence Diagram</th>
-            <th>Collaboration Diagram</th>
-          </tr>
-          <tr>
-            <td>التركيز</td>
-            <td><strong>ترتيب الرسائل عبر الزمن</strong></td>
-            <td><strong>البنية التنظيمية للكائنات</strong></td>
-          </tr>
-          <tr>
-            <td>الترتيب</td>
-            <td>بالموقع الرأسي</td>
-            <td>بترقيم الرسائل</td>
-          </tr>
-          <tr>
-            <td>متى تستخدم؟</td>
-            <td>نمذجة تدفق التحكم بالزمن</td>
-            <td>نمذجة تدفق التحكم بالتنظيم</td>
-          </tr>
-          <tr>
-            <td>المعلومة</td>
-            <td colspan="2" style="text-align: center">
-              نفس المعلومة — فقط طريقة العرض مختلفة
-            </td>
-          </tr>
-        </table>
-
-        <h3 style="color: #f87171">عناصر Sequence Diagram</h3>
-        <div class="grid2">
-          <div class="card">
-            <h4>Objects (الكائنات)</h4>
-            <p style="font-size: 0.85rem">
-              في أعلى المخطط: <code>objectName: ClassName</code>
-            </p>
-            <ul style="font-size: 0.82rem">
-              <li>
-                <strong>Named:</strong> اسم : صف — مثل <code>C: Client</code>
-              </li>
-              <li>
-                <strong>Anonymous:</strong> بدون اسم — مثل
-                <code>:Transaction</code>
-              </li>
-            </ul>
-          </div>
-          <div class="card">
-            <h4>Lifeline (خط الحياة)</h4>
-            <p style="font-size: 0.85rem">
-              خط منقط عمودي يمتد لأسفل يمثل وجود الكائن عبر الزمن
-            </p>
-            <p style="font-size: 0.85rem">
-              <strong>Activation Box:</strong> مستطيل على الـ lifeline يعبر عن
-              نشاط الكائن
-            </p>
-          </div>
-          <div class="card">
-            <h4>Messages (الرسائل)</h4>
-            <p style="font-size: 0.85rem">
-              سهم بين الكائنات مع تعبير نصي. تمثل الاتصال بينها. الرسائل المنقطة
-              تعبر عن الإرجاع (return)
-            </p>
-          </div>
-          <div class="card">
-            <h4>Create & Destroy</h4>
-            <p style="font-size: 0.85rem">
-              <code>&lt;&lt;create&gt;&gt;</code> إنشاء كائن جديد
-            </p>
-            <p style="font-size: 0.85rem">
-              <code>&lt;&lt;destroy&gt;&gt;</code> إنهاء الكائن (X في نهاية
-              lifeline)
-            </p>
-          </div>
-        </div>
-
-        <h3 style="color: #f87171">التكرار في Sequence Diagram (Iteration)</h3>
-        <div class="card">
-          <p style="font-size: 0.88rem">
-            لرسالة واحدة: نضع <code>*</code> قبل الرسالة
-          </p>
-          <p style="font-size: 0.88rem">
-            لتسلسل رسائل: نضعها داخل مربع ونكتب الشرط:
-            <code>loop [1 &lt;= k &lt;= M]</code>
-          </p>
-        </div>
-
-        <div class="exam-box">
-          <h3>
-            🎯 تطبيق: Sequence Diagram لعملية "تسجيل الدخول" في نظام السوق
-          </h3>
-          <div class="flow" style="flex-wrap: wrap">
-            <div class="flow-step">
-              ١. Employee → System<br /><small>login(username)</small>
-            </div>
-            <div class="arrow">←</div>
-            <div class="flow-step">
-              ٢. System → DB<br /><small>checkUsername()</small>
-            </div>
-            <div class="arrow">←</div>
-            <div class="flow-step">
-              ٣. DB → System<br /><small>userFound</small>
-            </div>
-            <div class="arrow">←</div>
-            <div class="flow-step">
-              ٤. System → Employee<br /><small>accessGranted()</small>
-            </div>
-          </div>
-          <p style="font-size: 0.83rem; color: var(--muted); margin-top: 10px">
-            ملاحظة: يمكنك رسم هذا لأي use case تريده في Q4
-          </p>
-        </div>
-      </div>
-
-      <!-- ==================== EXAM MODEL ==================== -->
-      <div
-        class="section"
-        id="exam"
-        style="
-          border-color: #fbbf24;
-          background: linear-gradient(135deg, #111827, #1a1a0e);
-        "
-      >
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(251, 191, 36, 0.2)">
-            🎯
-          </div>
-          <div>
-            <div class="num">نموذج الامتحان – تحليل نظام السوق</div>
-            <h2 style="color: var(--gold)">إجابات نموذجية كاملة</h2>
-          </div>
-        </div>
-
-        <div class="exam-answer">
-          <div class="q">
-            <div class="qnum">1</div>
-            <div>المتطلبات الوظيفية وغير الوظيفية (7 درجات)</div>
-          </div>
-          <div class="grid2">
-            <div>
-              <p
-                style="
-                  color: var(--accent);
-                  font-weight: 700;
-                  margin-bottom: 8px;
-                "
-              >
-                Functional Requirements:
-              </p>
-              <ul>
-                <li>تسجيل الدخول باسم مستخدم محدد مسبقاً</li>
-                <li>مسح المنتجات بقارئ الباركود</li>
-                <li>تأكيد الدفع (نقداً أو بطاقة ائتمان)</li>
-                <li>طباعة الفاتورة</li>
-                <li>إضافة منتجات جديدة (للمدير)</li>
-                <li>إضافة وتعديل الأسعار (للمدير)</li>
-                <li>تحديد مدة وسعر التخفيض (للمدير)</li>
-                <li>الإشراف على عمليات التخفيض (للمدير المشرف)</li>
-              </ul>
-            </div>
-            <div>
-              <p style="color: #a78bfa; font-weight: 700; margin-bottom: 8px">
-                Non-Functional Requirements:
-              </p>
-              <ul>
-                <li>
-                  <strong>Security:</strong> كل موظف يصل لقسمه فقط (لا يُسمح
-                  بالوصول لأقسام أخرى)
-                </li>
-                <li>
-                  <strong>Operational:</strong> جميع الأقسام لها نفس نظام الراتب
-                  والمكافآت
-                </li>
-                <li>
-                  <strong>Usability:</strong> الدفع نقداً أو ببطاقة ائتمانية
-                </li>
-                <li><strong>Performance:</strong> معالجة الباركود بسرعة</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="exam-answer">
-          <div class="q">
-            <div class="qnum">2</div>
-            <div>الممثلون الأساسيون والثانويون (3 درجات)</div>
-          </div>
-          <div class="grid2">
-            <div class="card">
-              <h4 style="color: var(--accent3)">Primary Actors (أساسيون)</h4>
-              <ul>
-                <li><strong>Employee (موظف):</strong> يبدأ عمليات البيع</li>
-                <li><strong>Manager (مدير):</strong> يبدأ عمليات الإدارة</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: #fbbf24">Secondary Actor (ثانوي)</h4>
-              <ul>
-                <li>
-                  <strong>Supervisor Manager:</strong> يشرف على التخفيضات في
-                  Sale Department، لا يبدأها بنفسه
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="exam-answer">
-          <div class="q">
-            <div class="qnum">3</div>
-            <div>رسم Use Case Diagram (12 درجة) – العناصر الأساسية</div>
-          </div>
-          <p
-            style="color: var(--muted); font-size: 0.88rem; margin-bottom: 14px"
-          >
-            ارسم هذا بـ StarUML. المحتوى المطلوب:
-          </p>
-          <div class="grid2">
-            <div class="card">
-              <h4 style="color: var(--accent)">Use Cases للـ Employee:</h4>
-              <ul style="font-size: 0.85rem">
-                <li>Login</li>
-                <li>Scan Item (barcode)</li>
-                <li>Confirm Payment</li>
-                <li>Print Bill</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: var(--accent)">Use Cases للـ Manager:</h4>
-              <ul style="font-size: 0.85rem">
-                <li>
-                  Login
-                  <span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span>
-                </li>
-                <li>Add Product</li>
-                <li>Edit Price</li>
-                <li>Set Sale Duration & Rate</li>
-                <li>Supervise Discount Sales (Supervisor Manager)</li>
-              </ul>
-            </div>
-          </div>
-          <div class="highlight" style="margin-top: 12px">
-            <strong>علاقات مهمة:</strong><br />
-            • "Confirm Payment"
-            <span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span> "Print
-            Bill" — الطباعة دائماً بعد الدفع<br />
-            • Manager يرث (<span class="tag tag-green">Generalization</span>) من
-            Employee — يملك نفس الوصول + أكثر<br />
-            • "Supervise Discount" قد يكون
-            <span class="tag tag-red">&lt;&lt;extend&gt;&gt;</span> على "Set
-            Sale"
-          </div>
-        </div>
-
-        <div class="exam-answer">
-          <div class="q">
-            <div class="qnum">4</div>
-            <div>Sequence Diagram (10 درجة) – اختر أي Use Case</div>
-          </div>
-          <p
-            style="color: var(--muted); font-size: 0.85rem; margin-bottom: 12px"
-          >
-            اختر "Scan Item & Confirm Payment" لأنه الأكثر تفصيلاً:
-          </p>
-          <div
-            class="flow"
-            style="flex-direction: column; align-items: flex-start; gap: 6px"
-          >
-            <div class="flow-step" style="width: 100%">
-              Employee → System: login(username, password)
-            </div>
-            <div class="flow-step" style="width: 100%">
-              System → DB: validateUser()
-            </div>
-            <div class="flow-step" style="width: 100%">
-              DB → System: userValid + deptAccess
-            </div>
-            <div class="flow-step" style="width: 100%">
-              System → Employee: accessGranted()
-            </div>
-            <div class="flow-step" style="width: 100%">
-              Employee → System: scanItem(barcode)
-              <em style="color: var(--muted)">[loop لكل منتج]</em>
-            </div>
-            <div class="flow-step" style="width: 100%">
-              System → DB: getProductDetails(barcode)
-            </div>
-            <div class="flow-step" style="width: 100%">
-              DB → System: productInfo
-            </div>
-            <div class="flow-step" style="width: 100%">
-              Employee → System: confirmPayment(type: cash/card)
-            </div>
-            <div class="flow-step" style="width: 100%">
-              System → Employee: printBill()
-            </div>
-          </div>
-        </div>
-
-        <div class="exam-answer">
-          <div class="q">
-            <div class="qnum">5</div>
-            <div>الصفوف (Classes) مع الخصائص والعمليات (8 درجات)</div>
-          </div>
-          <div class="grid2">
-            <div class="card">
-              <h4 style="color: var(--accent)">Employee</h4>
-              <p style="font-size: 0.82rem; color: var(--muted)">Attributes:</p>
-              <ul style="font-size: 0.82rem">
-                <li>- empId: int</li>
-                <li>- username: String</li>
-                <li>- password: String</li>
-                <li>- salary: float</li>
-                <li>- bonus: float</li>
-                <li>- deptId: int</li>
-              </ul>
-              <p
-                style="font-size: 0.82rem; color: var(--muted); margin-top: 8px"
-              >
-                Operations:
-              </p>
-              <ul style="font-size: 0.82rem">
-                <li>+ login(username, pass): boolean</li>
-                <li>+ scanItem(barcode): Product</li>
-                <li>+ confirmPayment(type): boolean</li>
-                <li>+ printBill(): void</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: #a78bfa">Manager (extends Employee)</h4>
-              <p style="font-size: 0.82rem; color: var(--muted)">
-                Extra Attributes:
-              </p>
-              <ul style="font-size: 0.82rem">
-                <li>- managerId: int</li>
-              </ul>
-              <p
-                style="font-size: 0.82rem; color: var(--muted); margin-top: 8px"
-              >
-                Extra Operations:
-              </p>
-              <ul style="font-size: 0.82rem">
-                <li>+ addProduct(product): void</li>
-                <li>+ editPrice(productId, price): void</li>
-                <li>+ setSale(duration, rate): void</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: var(--accent3)">Product</h4>
-              <p style="font-size: 0.82rem; color: var(--muted)">Attributes:</p>
-              <ul style="font-size: 0.82rem">
-                <li>- productId: int</li>
-                <li>- name: String</li>
-                <li>- price: float</li>
-                <li>- barcode: String</li>
-              </ul>
-              <p
-                style="font-size: 0.82rem; color: var(--muted); margin-top: 8px"
-              >
-                Operations:
-              </p>
-              <ul style="font-size: 0.82rem">
-                <li>+ getPrice(): float</li>
-                <li>+ applyDiscount(rate): float</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: #fbbf24">Department</h4>
-              <p style="font-size: 0.82rem; color: var(--muted)">Attributes:</p>
-              <ul style="font-size: 0.82rem">
-                <li>- deptId: int</li>
-                <li>- name: String</li>
-                <li>- type: String (men/women)</li>
-              </ul>
-              <p
-                style="font-size: 0.82rem; color: var(--muted); margin-top: 8px"
-              >
-                Operations:
-              </p>
-              <ul style="font-size: 0.82rem">
-                <li>+ getEmployees(): List</li>
-                <li>+ getSections(): List</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- QUICK TIPS -->
-        <div style="margin-top: 24px">
-          <h3 style="color: var(--gold)">⚡ نقاط إضافية للعلامة الكاملة</h3>
-          <div class="grid2">
-            <div class="card">
-              <h4 style="color: var(--gold)">في Use Case Diagram:</h4>
-              <ul style="font-size: 0.85rem">
-                <li>ضع System Boundary (مستطيل) حول use cases</li>
-                <li>الممثلون خارج الـ boundary</li>
-                <li>
-                  استخدم &lt;&lt;include&gt;&gt; و &lt;&lt;extend&gt;&gt; بشكل
-                  صحيح
-                </li>
-                <li>ضع اسماً للـ System Boundary "Market System"</li>
-              </ul>
-            </div>
-            <div class="card">
-              <h4 style="color: var(--gold)">في Sequence Diagram:</h4>
-              <ul style="font-size: 0.85rem">
-                <li>ارسم الـ lifelines عمودياً</li>
-                <li>الرسائل من اليسار إلى اليمين (أو العكس)</li>
-                <li>الوقت يسير للأسفل</li>
-                <li>استخدم loop لعمليات التكرار</li>
-                <li>ارسم activation boxes بوضوح</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- QUICK REFERENCE -->
-      <div class="section" style="border-color: #7c3aed">
-        <div class="section-header">
-          <div class="sec-icon" style="background: rgba(124, 58, 237, 0.2)">
-            ⚡
-          </div>
-          <div>
-            <h2 style="color: #a78bfa">مرجع سريع – احفظ هذا</h2>
-          </div>
-        </div>
-        <table>
-          <tr>
-            <th>المفهوم</th>
-            <th>التعريف بكلمة واحدة</th>
-            <th>ارسمه بـ</th>
-          </tr>
-          <tr>
-            <td>Use Case</td>
-            <td>طريقة استخدام النظام</td>
-            <td>بيضة/ellipse</td>
-          </tr>
-          <tr>
-            <td>Actor</td>
-            <td>متفاعل مع النظام</td>
-            <td>stickman</td>
-          </tr>
-          <tr>
-            <td>&lt;&lt;include&gt;&gt;</td>
-            <td>استدعاء إلزامي</td>
-            <td>سهم منقط ←</td>
-          </tr>
-          <tr>
-            <td>&lt;&lt;extend&gt;&gt;</td>
-            <td>إضافة اختيارية</td>
-            <td>سهم منقط ← (عكس)</td>
-          </tr>
-          <tr>
-            <td>Aggregation</td>
-            <td>كل يتكون من أجزاء (الأجزاء مستقلة)</td>
-            <td>◇ عند الكل</td>
-          </tr>
-          <tr>
-            <td>Composition</td>
-            <td>كل لا يعيش بدون أجزائه</td>
-            <td>◆ عند الكل</td>
-          </tr>
-          <tr>
-            <td>Inheritance</td>
-            <td>الابن يرث من الأب</td>
-            <td>مثلث مغلق ↑</td>
-          </tr>
-          <tr>
-            <td>Lifeline</td>
-            <td>وجود الكائن عبر الزمن</td>
-            <td>خط منقط عمودي</td>
-          </tr>
-          <tr>
-            <td>Activation Box</td>
-            <td>نشاط الكائن</td>
-            <td>مستطيل على الـ lifeline</td>
-          </tr>
-        </table>
-      </div>
-
-      <div
-        style="
-          text-align: center;
-          padding: 30px;
-          color: var(--muted);
-          font-size: 0.85rem;
-        "
-      >
-        بالتوفيق في امتحانك — أنت قادر على الـ A+ 🏆
+      <div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:10px 20px;font-size:.85rem;">
+        <span style="color:var(--gold);font-weight:700;">40</span><span style="color:var(--muted);"> درجة كاملة</span>
       </div>
     </div>
-  </body>
+  </div>
+  <div class="scroll-hint"><div class="scroll-chevron"></div><span>مرر للأسفل</span></div>
+</div>
+
+<nav id="mainnav">
+  <a href="#intro" class="nav-link">١. UML</a>
+  <a href="#requirements" class="nav-link">٢. المتطلبات</a>
+  <a href="#usecase" class="nav-link">٣. Use Case</a>
+  <a href="#class" class="nav-link">٤. Class Diagram</a>
+  <a href="#interaction" class="nav-link">٥. Interaction</a>
+  <a href="#exam" class="nav-link">🎯 الامتحان</a>
+</nav>
+
+<div class="container">
+
+<!-- SECTION 1 -->
+<div class="section s1" id="intro">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(0,200,240,.12);">🔷</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">المحاضرة الأولى</div><h2 style="color:var(--a1)">هندسة البرمجيات وUML</h2></div>
+  </div>
+
+  <h3>ما هي هندسة البرمجيات؟</h3>
+  <p>تخصص يُعنى بإنتاج البرمجيات بشكل منظم يشمل <strong>الأساليب والأدوات والتقنيات</strong> مع تحديد الميزانية والوقت.</p>
+
+  <div class="grid2 stagger" style="margin-top:16px;">
+    <div class="card"><h4 style="color:var(--a1)">ما هو البرنامج؟</h4><ul><li>الكود + الوثائق المرتبطة</li><li>وثائق المتطلبات</li><li>أدلة المستخدم</li><li>طرق التصميم</li></ul></div>
+    <div class="card"><h4 style="color:var(--a1)">أسس هندسة البرمجيات</h4><ul><li><strong>النمذجة:</strong> التعامل مع الأنظمة الكبيرة</li><li><strong>حل المشكلات:</strong> إظهار بنية النظام والعلاقات</li><li><strong>اكتساب المعرفة:</strong> جمع المتطلبات وتنظيمها</li></ul></div>
+  </div>
+
+  <h3>UML – لغة النمذجة الموحدة</h3>
+  <div class="highlight">
+    <strong>التعريف:</strong> لغة نمذجة رسومية تصف العناصر الرئيسية للأنظمة البرمجية. هي <strong>ليست</strong> طريقة لبناء البرمجيات، بل طريقة لتصميمها وتوثيقها.
+  </div>
+
+  <h3>مخططات UML الثمانية</h3>
+  <div class="stagger" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+    <div class="diagram-label"><span class="dot" style="background:#00c8f0"></span>Use Case Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#7c3aed"></span>Class Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#10b981"></span>Collaboration Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#f59e0b"></span>Sequence Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#ef4444"></span>State Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#06b6d4"></span>Package Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#8b5cf6"></span>Component Diagram</div>
+    <div class="diagram-label"><span class="dot" style="background:#84cc16"></span>Deployment Diagram</div>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section s2" id="requirements">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(124,58,237,.12);">📋</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">المحاضرة الثانية</div><h2 style="color:#a78bfa">جمع المتطلبات</h2></div>
+  </div>
+
+  <div class="highlight purple"><strong>تعريف المتطلبات:</strong> كل ما يجب على النظام فعله + القيود على تشغيله. تنقسم إلى: <span class="tag tag-blue">Functional</span> <span class="tag tag-purple">Non-Functional</span></div>
+
+  <h3>الفرق الجوهري</h3>
+  <table>
+    <tr><th>المعيار</th><th>Functional</th><th>Non-Functional</th></tr>
+    <tr><td>التعريف</td><td>ما يجب أن <strong>يفعله</strong> النظام</td><td>خصائص <strong>الأداء والجودة</strong></td></tr>
+    <tr><td>مثال</td><td>تسجيل دخول، إرسال إيميل</td><td>السرعة، الأمان، التوافق</td></tr>
+    <tr><td>الطبيعة</td><td>فعل (Action)</td><td>ميزة (Feature)</td></tr>
+  </table>
+
+  <h3>أنواع Non-Functional (8 أنواع)</h3>
+  <div class="grid2 stagger">
+    <div class="card"><h4>👁 Look-and-feel</h4><p style="font-size:.84rem">مظهر المنتج وروحه البصرية</p></div>
+    <div class="card"><h4>🖐 Usability</h4><p style="font-size:.84rem">سهولة الاستخدام</p></div>
+    <div class="card"><h4>⚡ Performance</h4><p style="font-size:.84rem">السرعة، الأمان، الدقة، الموثوقية</p></div>
+    <div class="card"><h4>🌍 Operational</h4><p style="font-size:.84rem">بيئة التشغيل (نظام التشغيل، الجهاز)</p></div>
+    <div class="card"><h4>🔧 Maintainability</h4><p style="font-size:.84rem">التغييرات المتوقعة والوقت المسموح</p></div>
+    <div class="card"><h4>🌐 Cultural</h4><p style="font-size:.84rem">متطلبات ثقافية خاصة</p></div>
+    <div class="card"><h4>⚖️ Legal</h4><p style="font-size:.84rem">القوانين والمعايير المطبقة</p></div>
+    <div class="card"><h4>🔒 Security</h4><p style="font-size:.84rem">أمن وسرية المنتج</p></div>
+  </div>
+
+  <h3>طرق جمع المتطلبات</h3>
+  <div class="grid2 stagger">
+    <div class="card"><h4>🎤 Interviews – الأكثر استخداماً</h4><p style="font-size:.83rem">اختيار الأشخاص + تحديد وقت ومكان + إعداد أسئلة + كتابة تقرير</p></div>
+    <div class="card"><h4>📝 Questionnaires</h4><p style="font-size:.83rem">عند وجود مستخدمين كثيرين، أسئلة واضحة وقصيرة</p></div>
+    <div class="card"><h4>👥 JAD</h4><p style="font-size:.83rem">10-20 عضو يعملون معاً، ميسّر يقودهم، جلستان أسبوعياً</p></div>
+    <div class="card"><h4>🖥 Prototypes</h4><p style="font-size:.83rem">تساعد المطورين والعملاء على فهم المتطلبات مبكراً</p></div>
+  </div>
+
+  <div class="exam-box">
+    <h3>🎯 تطبيق – استخراج المتطلبات من نظام السوق</h3>
+    <table>
+      <tr><th>النوع</th><th>أمثلة من الامتحان</th></tr>
+      <tr><td><span class="tag tag-blue">Functional</span></td><td>تسجيل الدخول · مسح الباركود · تأكيد الدفع · طباعة الفاتورة · إضافة منتجات · تعديل أسعار · تحديد مدة التخفيض</td></tr>
+      <tr><td><span class="tag tag-purple">Non-Functional</span></td><td>كل موظف يصل لقسمه فقط (Security) · نفس نظام الراتب لكل الأقسام (Operational) · الدفع نقداً أو ببطاقة (Usability)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section s3" id="usecase">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(16,185,129,.12);">📊</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">المحاضرة الثالثة</div><h2 style="color:var(--a3)">Use Case Modeling</h2></div>
+  </div>
+
+  <div class="highlight green"><strong>Use Case:</strong> وصف لتسلسل إجراءات يؤديها النظام لتلبية حاجة مستخدم معين.</div>
+
+  <h3>أنواع الممثلين الأربعة</h3>
+  <div class="grid2 stagger">
+    <div class="card"><h4 style="color:var(--a3)">Primary Actor (نشط)</h4><p style="font-size:.84rem">يبدأ use case بنفسه، مستقل نسبياً. مثال: الموظف، العميل</p></div>
+    <div class="card"><h4 style="color:#fbbf24">Secondary Actor (سلبي)</h4><p style="font-size:.84rem">يساعد الممثل الأساسي أو يتأثر بالنظام</p></div>
+    <div class="card"><h4 style="color:#a78bfa">Non-Human Actor</h4><p style="font-size:.84rem">نظام آلي: حساسات، قواعد بيانات، برمجيات</p></div>
+    <div class="card"><h4 style="color:#60a5fa">System Actor</h4><p style="font-size:.84rem">نظام خارجي يتفاعل مع النظام المُنمذَج</p></div>
+  </div>
+  <div class="tip">⚠️ كل نوع ممثل يُرسم بنفس الرمز (stickman)</div>
+
+  <h3>العلاقات بين Use Cases (الأهم)</h3>
+  <table>
+    <tr><th>النوع</th><th>الوصف</th><th>اتجاه السهم</th><th>متى؟</th></tr>
+    <tr><td><span class="tag tag-red">&lt;&lt;extend&gt;&gt;</span></td><td>إضافة سلوك اختياري. الأساسي يكتمل بدونه</td><td>من الممتد ← إلى الأساسي</td><td>سلوك يحدث أحياناً فقط</td></tr>
+    <tr><td><span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span></td><td>سلوك مشترك، يُستدعى دائماً</td><td>من الأصل → إلى المضمّن</td><td>تجنب التكرار، إلزامي</td></tr>
+    <tr><td><span class="tag tag-green">Generalization</span></td><td>الابن يرث كل خصائص الأب</td><td>من الابن → الأب (مثلث)</td><td>use case أكثر تخصصاً</td></tr>
+  </table>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section s4" id="class">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(245,158,11,.12);">🔲</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">المحاضرة الرابعة</div><h2 style="color:var(--a4)">Class Diagram</h2></div>
+  </div>
+
+  <div class="highlight yellow"><strong>تعريف:</strong> يُعرِّف الصفوف (classes) والعلاقات بينها وخصائصها. يُستخدم مع جميع لغات OOP.</div>
+
+  <h3>مستويات الوصول</h3>
+  <table>
+    <tr><th>الرمز</th><th>النوع</th><th>المعنى</th></tr>
+    <tr><td><span class="tag tag-green">+</span></td><td>Public</td><td>يمكن الوصول من أي صف آخر</td></tr>
+    <tr><td><span class="tag tag-red">-</span></td><td>Private</td><td>من داخل الصف فقط</td></tr>
+    <tr><td><span class="tag tag-purple">#</span></td><td>Protected</td><td>من الصف الذي يرث منه فقط</td></tr>
+  </table>
+
+  <h3>أنواع العلاقات الثلاث</h3>
+  <div class="grid3 stagger">
+    <div class="card">
+      <h4 style="color:#fbbf24">Aggregation ◇</h4>
+      <p style="font-size:.83rem">كل يتكون من أجزاء — الأجزاء تعيش باستقلالية</p>
+      <div class="tip" style="font-size:.78rem;margin-top:8px;">مثال: Department يتكون من Employees</div>
+    </div>
+    <div class="card">
+      <h4 style="color:#f97316">Composition ◆</h4>
+      <p style="font-size:.83rem">أقوى — لا وجود للكل بدون أجزائه</p>
+      <div class="tip" style="font-size:.78rem;margin-top:8px;">مثال: House يتكون من Rooms</div>
+    </div>
+    <div class="card">
+      <h4 style="color:#a78bfa">Inheritance △</h4>
+      <p style="font-size:.83rem">الابن يرث خصائص الأب ويضيف ميزات جديدة</p>
+      <div class="tip" style="font-size:.78rem;margin-top:8px;">مثال: Manager يرث من Employee</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section s5" id="interaction">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(239,68,68,.12);">🔄</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">المحاضرة الخامسة</div><h2 style="color:#f87171">Interaction Diagrams</h2></div>
+  </div>
+
+  <div class="highlight red"><strong>تعريف:</strong> تُظهر التفاعل بين كائنات (objects) بما يشمل الرسائل المتبادلة. تُستخدم لنمذجة الجوانب الديناميكية.</div>
+
+  <h3>Sequence vs Collaboration</h3>
+  <table>
+    <tr><th>المعيار</th><th>Sequence Diagram</th><th>Collaboration Diagram</th></tr>
+    <tr><td>التركيز</td><td><strong>ترتيب الرسائل عبر الزمن</strong></td><td><strong>البنية التنظيمية للكائنات</strong></td></tr>
+    <tr><td>الترتيب</td><td>بالموقع الرأسي</td><td>بترقيم الرسائل</td></tr>
+    <tr><td>المعلومة</td><td colspan="2" style="text-align:center">نفس المعلومة — طريقة العرض مختلفة فقط</td></tr>
+  </table>
+
+  <h3>عناصر Sequence Diagram</h3>
+  <div class="grid2 stagger">
+    <div class="card"><h4>Objects</h4><p style="font-size:.84rem">في الأعلى: <code>objectName: ClassName</code> — Named أو Anonymous</p></div>
+    <div class="card"><h4>Lifeline</h4><p style="font-size:.84rem">خط منقط عمودي. Activation Box = مستطيل يعبر عن النشاط</p></div>
+    <div class="card"><h4>Messages</h4><p style="font-size:.84rem">سهم بين الكائنات. المنقط = return. <code>&lt;&lt;create&gt;&gt;</code> و <code>&lt;&lt;destroy&gt;&gt;</code></p></div>
+    <div class="card"><h4>Iteration (loop)</h4><p style="font-size:.84rem">مستطيل حول التسلسل المكرر مع شرط: <code>loop [1 &lt;= k &lt;= M]</code></p></div>
+  </div>
+</div>
+
+<!-- EXAM SECTION -->
+<div class="section" id="exam" style="border-color:rgba(251,191,36,.3);">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(251,191,36,.15);">🎯</div>
+    <div><div style="font-size:.8rem;color:var(--muted);">نموذج الامتحان</div><h2 style="color:var(--gold)">إجابات نموذجية – نظام السوق</h2></div>
+  </div>
+
+  <div class="exam-answer">
+    <div class="q"><div class="qnum">1</div><div>المتطلبات الوظيفية وغير الوظيفية <span class="score-tag">7 درجات</span></div></div>
+    <div class="grid2">
+      <div><p style="color:var(--a1);font-weight:700;margin-bottom:8px;">Functional:</p>
+        <ul><li>تسجيل الدخول بـ username محدد</li><li>مسح المنتجات بالباركود</li><li>تأكيد الدفع (نقد/بطاقة)</li><li>طباعة الفاتورة</li><li>إضافة منتجات وتعديل أسعارها (مدير)</li><li>تحديد مدة وسعر التخفيض</li><li>الإشراف على التخفيضات</li></ul></div>
+      <div><p style="color:#a78bfa;font-weight:700;margin-bottom:8px;">Non-Functional:</p>
+        <ul><li><strong>Security:</strong> الموظف يصل لقسمه فقط</li><li><strong>Operational:</strong> نفس نظام الراتب لكل الأقسام</li><li><strong>Usability:</strong> دفع نقداً أو بطاقة</li><li><strong>Performance:</strong> معالجة الباركود بسرعة</li></ul></div>
+    </div>
+  </div>
+
+  <div class="exam-answer">
+    <div class="q"><div class="qnum">2</div><div>الممثلون <span class="score-tag">3 درجات</span></div></div>
+    <div class="grid2">
+      <div class="card"><h4 style="color:var(--a3)">Primary Actors</h4><ul><li><strong>Employee:</strong> يبدأ عمليات البيع</li><li><strong>Manager:</strong> يبدأ عمليات الإدارة</li></ul></div>
+      <div class="card"><h4 style="color:#fbbf24">Secondary Actor</h4><ul><li><strong>Supervisor Manager:</strong> يشرف على التخفيضات، لا يبدأها</li></ul></div>
+    </div>
+  </div>
+
+  <div class="exam-answer">
+    <div class="q"><div class="qnum">3</div><div>Use Case Diagram <span class="score-tag">12 درجة</span></div></div>
+    <div class="grid2">
+      <div class="card"><h4 style="color:var(--a1)">Use Cases للـ Employee:</h4><ul style="font-size:.85rem;"><li>Login</li><li>Scan Item</li><li>Confirm Payment</li><li>Print Bill</li></ul></div>
+      <div class="card"><h4 style="color:var(--a1)">Use Cases للـ Manager:</h4><ul style="font-size:.85rem;"><li>Login <span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span></li><li>Add Product</li><li>Edit Price</li><li>Set Sale Duration</li></ul></div>
+    </div>
+    <div class="highlight" style="margin-top:14px;">
+      <strong>علاقات مهمة:</strong><br>
+      • "Confirm Payment" <span class="tag tag-blue">&lt;&lt;include&gt;&gt;</span> "Print Bill" — الطباعة إلزامية<br>
+      • Manager <span class="tag tag-green">Generalization</span> من Employee — يرث كل صلاحياته<br>
+      • ضع System Boundary (مستطيل) وسمّه "Market System"
+    </div>
+  </div>
+
+  <div class="exam-answer">
+    <div class="q"><div class="qnum">4</div><div>Sequence Diagram – Scan & Pay <span class="score-tag">10 درجات</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div class="flow-step">١. Employee → System: login(username, password)</div>
+      <div class="flow-step">٢. System → DB: validateUser()</div>
+      <div class="flow-step">٣. DB → System: userValid + deptAccess</div>
+      <div class="flow-step">٤. System → Employee: accessGranted()</div>
+      <div class="flow-step">٥. Employee → System: scanItem(barcode) <em style="color:var(--muted);">[loop لكل منتج]</em></div>
+      <div class="flow-step">٦. System → DB: getProductDetails(barcode)</div>
+      <div class="flow-step">٧. DB → System: productInfo</div>
+      <div class="flow-step">٨. Employee → System: confirmPayment(type)</div>
+      <div class="flow-step">٩. System → Employee: printBill()</div>
+    </div>
+  </div>
+
+  <div class="exam-answer">
+    <div class="q"><div class="qnum">5</div><div>Classes مع Attributes وOperations <span class="score-tag">8 درجات</span></div></div>
+    <div class="grid2 stagger">
+      <div class="card"><h4 style="color:var(--a1)">Employee</h4><p style="font-size:.8rem;color:var(--muted);">Attributes:</p><ul style="font-size:.8rem;"><li>- empId, username, password</li><li>- salary: float, bonus: float</li><li>- deptId: int</li></ul><p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Operations:</p><ul style="font-size:.8rem;"><li>+ login(): boolean</li><li>+ scanItem(barcode): Product</li><li>+ confirmPayment(): boolean</li><li>+ printBill(): void</li></ul></div>
+      <div class="card"><h4 style="color:#a78bfa">Manager (extends Employee)</h4><p style="font-size:.8rem;color:var(--muted);">Extra Operations:</p><ul style="font-size:.8rem;"><li>+ addProduct(): void</li><li>+ editPrice(): void</li><li>+ setSale(duration, rate): void</li></ul></div>
+      <div class="card"><h4 style="color:var(--a3)">Product</h4><ul style="font-size:.8rem;"><li>- productId, name</li><li>- price: float</li><li>- barcode: String</li><li>+ getPrice(): float</li><li>+ applyDiscount(rate): float</li></ul></div>
+      <div class="card"><h4 style="color:#fbbf24">Department</h4><ul style="font-size:.8rem;"><li>- deptId, name</li><li>- type: String (men/women)</li><li>+ getEmployees(): List</li><li>+ getSections(): List</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK REF -->
+<div class="section" style="border-color:rgba(124,58,237,.3);">
+  <div class="section-header">
+    <div class="sec-icon" style="background:rgba(124,58,237,.15);">⚡</div>
+    <div><h2 style="color:#a78bfa">مرجع سريع – احفظ هذا</h2></div>
+  </div>
+  <table>
+    <tr><th>المفهوم</th><th>التعريف</th><th>الرمز</th></tr>
+    <tr><td>Use Case</td><td>طريقة استخدام النظام</td><td>بيضة/ellipse</td></tr>
+    <tr><td>Actor</td><td>متفاعل مع النظام</td><td>stickman</td></tr>
+    <tr><td>&lt;&lt;include&gt;&gt;</td><td>استدعاء إلزامي دائم</td><td>سهم منقط → للمضمّن</td></tr>
+    <tr><td>&lt;&lt;extend&gt;&gt;</td><td>إضافة اختيارية</td><td>سهم منقط → للأساسي</td></tr>
+    <tr><td>Aggregation</td><td>كل من أجزاء مستقلة</td><td>◇ عند الكل</td></tr>
+    <tr><td>Composition</td><td>الكل لا يعيش بدون أجزائه</td><td>◆ عند الكل</td></tr>
+    <tr><td>Inheritance</td><td>الابن يرث من الأب</td><td>مثلث مغلق ↑</td></tr>
+    <tr><td>Lifeline</td><td>وجود الكائن عبر الزمن</td><td>خط منقط عمودي</td></tr>
+  </table>
+</div>
+
+<div style="text-align:center;padding:40px;color:var(--muted);font-size:.9rem;">
+  بالتوفيق في امتحانك — أنت قادر على الـ A+ 🏆
+</div>
+
+<footer style="border-top:1px solid var(--border);padding:28px 20px;text-align:center;background:rgba(0,0,0,.2);">
+  <div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.1rem;color:var(--a1);">©</span>
+      <span style="font-family:'Tajawal',sans-serif;font-weight:700;font-size:1rem;color:var(--text);">Abd-Fattah</span>
+      <span style="color:var(--border);">|</span>
+      <span style="color:var(--muted);font-size:.88rem;" id="copy-year"></span>
+    </div>
+    <p style="color:var(--muted);font-size:.8rem;margin:0;">جميع الحقوق محفوظة · لا يُسمح بإعادة النشر دون إذن صريح</p>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--a1);animation:pulse2 1.5s ease infinite;"></div>
+      <span style="font-size:.78rem;color:var(--muted);">Software Engineering Summary · IUST</span>
+    </div>
+  </div>
+</footer>
+<style>
+@keyframes pulse2{0%,100%{opacity:.4;transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+</style>
+<script>document.getElementById('copy-year').textContent=new Date().getFullYear();</script>
+
+</div><!-- /container -->
+
+<script>
+// PARTICLES
+const pc = document.getElementById('particles');
+for(let i=0;i<25;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*4+2;
+  const colors=['#00c8f0','#7c3aed','#10b981','#f59e0b'];
+  p.style.cssText=`width:${size}px;height:${size}px;background:${colors[i%4]};left:${Math.random()*100}%;top:${Math.random()*100+50}%;--d:${4+Math.random()*8}s;--delay:${Math.random()*6}s;`;
+  pc.appendChild(p);
+}
+
+// TYPEWRITER
+const titles=['هندسة البرمجيات','Software Engineering','UML & Design'];
+let ti=0,ci=0,del=false;
+const el=document.getElementById('hero-title');
+setInterval(()=>{
+  const t=titles[ti];
+  if(!del){
+    el.innerHTML=t.slice(0,ci+1)+'<span class="typed-cursor"></span>';
+    ci++;
+    if(ci===t.length){del=true;setTimeout(()=>{},1200);}
+  } else {
+    el.innerHTML=t.slice(0,ci-1)+'<span class="typed-cursor"></span>';
+    ci--;
+    if(ci===0){del=false;ti=(ti+1)%titles.length;}
+  }
+},del?60:110);
+
+// SCROLL PROGRESS
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  const pct=(s.scrollTop/(s.scrollHeight-s.clientHeight))*100;
+  document.getElementById('progress').style.width=pct+'%';
+});
+
+// INTERSECTION OBSERVER – sections
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      const stg=e.target.querySelectorAll('.stagger');
+      stg.forEach(s=>s.classList.add('visible'));
+    }
+  });
+},{threshold:.08});
+document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+
+// ACTIVE NAV
+const sections=document.querySelectorAll('.section[id]');
+const navLinks=document.querySelectorAll('.nav-link');
+const navObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.getAttribute('id');
+      navLinks.forEach(l=>{
+        l.classList.toggle('active',l.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{threshold:.3,rootMargin:'-60px 0px -40% 0px'});
+sections.forEach(s=>navObs.observe(s));
+</script>
+</body>
 </html>
